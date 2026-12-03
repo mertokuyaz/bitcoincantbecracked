@@ -2,7 +2,6 @@
 
 **See, live in your browser, why a Bitcoin address is easy to derive from a private key and impossible to reverse.**
 
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
 ![Dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 ![Languages: English, Türkçe](https://img.shields.io/badge/UI-English%20%7C%20T%C3%BCrk%C3%A7e-orange)
