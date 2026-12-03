@@ -1,0 +1,25 @@
+{
+  "name": "bitcoincantbecracked",
+  "version": "1.0.0",
+  "description": "See, live in your browser, why a Bitcoin address is easy to derive from a private key and impossible to reverse. Dependency-free: secp256k1, SHA-256, RIPEMD-160, bech32m and Taproot written from scratch.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve -l 8000 ."
+  },
+  "keywords": [
+    "bitcoin",
+    "secp256k1",
+    "elliptic-curve",
+    "discrete-logarithm",
+    "taproot",
+    "bech32",
+    "education",
+    "cryptography"
+  ]
+}

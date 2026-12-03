@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin Can’t Be Cracked</title>
+<meta name="description" content="An interactive, dependency-free page that shows, live in your browser, why a Bitcoin address is easy to derive from a private key and impossible to reverse.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+
+<!--
+  Visible text lives in src/i18n.js. Elements with a data-i18n attribute are
+  filled from the active language; the English text below is only a first-paint fallback.
+-->
+
+<section class="band hero">
+ <div class="wrap">
+  <div class="langbar">
+   <div class="seg" id="lang" role="group" aria-label="Language" data-i18n-label="aria.lang">
+    <button type="button" data-l="en" lang="en" aria-pressed="true">English</button>
+    <button type="button" data-l="tr" lang="tr" aria-pressed="false">Türkçe</button>
+   </div>
+  </div>
+  <div class="top">
+   <div>
+    <h1 data-i18n="hero.title">Private key to address: a one-way street</h1>
+    <p data-i18n="hero.lede">Bitcoin uses the secp256k1 curve. Every value below is computed live in your browser. Going forward takes milliseconds; there is no known way back.</p>
+   </div>
+   <div class="acts">
+    <button class="solid" id="gen" type="button" data-i18n="hero.new">New key</button>
+    <button id="one" type="button" data-i18n="hero.one">Test: key = 1</button>
+    <div class="seg" id="net" role="group" aria-label="Network" data-i18n-label="aria.net">
+     <button type="button" data-n="mainnet" aria-pressed="true" data-i18n="net.mainnet">Mainnet</button>
+     <button type="button" data-n="testnet" aria-pressed="false" data-i18n="net.testnet">Testnet</button>
+    </div>
+   </div>
+  </div>
+  <div class="road">
+   <div class="st" id="s1">
+    <h3 data-i18n="st1.title">Private key</h3>
+    <div class="sub" data-i18n="st1.sub">A random 256-bit number, d</div>
+    <div class="v mono" id="vd"></div>
+    <div class="k" data-i18n="st1.wif">WIF format (what wallets show)</div>
+    <div class="v mono" id="vwif"></div>
+   </div>
+   <div class="ar"><svg viewBox="0 0 64 20" aria-hidden="true"><path d="M2 10H56M48 3l9 7-9 7" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>d × G</span><span class="t" id="tmul"></span></div>
+   <div class="st" id="s2">
+    <h3 data-i18n="st2.title">Public key</h3>
+    <div class="sub" data-i18n="st2.sub">A point on the curve, Q = d × G</div>
+    <div class="v mono" id="vpub"></div>
+    <div class="k" data-i18n="st2.prefix">Prefix 02/03 says whether Y is even or odd, then comes X</div>
+   </div>
+   <div class="ar"><svg viewBox="0 0 64 20" aria-hidden="true"><path d="M2 10H56M48 3l9 7-9 7" fill="none" stroke="currentColor" stroke-width="3"/></svg><span data-i18n="arrow.hash">SHA-256, RIPEMD-160</span><span class="t" id="thash"></span></div>
+   <div class="st" id="s3">
+    <h3 data-i18n="st3.title">HASH160</h3>
+    <div class="sub" data-i18n="st3.sub">A 160-bit fingerprint of the public key</div>
+    <div class="v mono" id="vh"></div>
+    <div class="k" data-i18n="st3.taproot">Taproot skips this step: its address carries a tweaked public key instead.</div>
+   </div>
+   <div class="ar"><svg viewBox="0 0 64 20" aria-hidden="true"><path d="M2 10H56M48 3l9 7-9 7" fill="none" stroke="currentColor" stroke-width="3"/></svg><span data-i18n="arrow.encode">Base58Check / bech32(m)</span><span class="t" data-i18n="arrow.instant">instant</span></div>
+   <div class="st" id="s4">
+    <h3 data-i18n="st4.title">Address</h3>
+    <div class="sub" data-i18n="st4.sub">The part you share with everyone</div>
+    <div class="k" data-i18n="st4.taproot">Taproot (bc1p…)</div><div class="v mono big" id="vtr"></div>
+    <div class="k" data-i18n="st4.segwit">SegWit (bc1q…)</div><div class="v mono big" id="vbech"></div>
+    <div class="k" data-i18n="st4.legacy">Legacy (1…)</div><div class="v mono big" id="vleg"></div>
+    <button class="cp" id="cpy" type="button" data-i18n="copy.idle">Copy SegWit address</button>
+   </div>
+  </div>
+  <div class="back">
+   <svg viewBox="0 0 52 24" aria-hidden="true"><path d="M50 12H8M16 4 6 12l10 8" fill="none" stroke="#fff" stroke-width="3"/><path d="M20 3 38 21M38 3 20 21" stroke="#ff8a9a" stroke-width="3"/></svg>
+   <div><b id="backt">The way back: measuring…</b><div class="note" style="margin:2px 0 0" data-i18n="back.note">The best known attack for recovering a private key from a public key or address, Pollard’s rho, needs roughly 2¹²⁸ steps.</div></div>
+  </div>
+  <p class="note" data-i18n="hero.note">Keys are generated in your browser with crypto.getRandomValues and never leave it. This page is for learning: do not send money to these addresses.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap brute">
+  <div>
+   <h2 data-i18n="attack.title">Try to go back</h2>
+   <p data-i18n="attack.lede">A secret d is picked and the search is only given its public key, d × G. Brute force walks through every point: d = 1, 2, 3… Baby-step giant-step builds a lookup table first and cuts the work down to about the square root.</p>
+   <div class="lbl" data-i18n="attack.method">Method</div>
+   <div class="seg" id="meth" role="group" aria-label="Method" data-i18n-label="aria.method">
+    <button type="button" data-m="brute" aria-pressed="true" data-i18n="attack.brute">Brute force</button>
+    <button type="button" data-m="bsgs" aria-pressed="false" data-i18n="attack.bsgs">Baby-step giant-step</button>
+   </div>
+   <div class="lbl" data-i18n="attack.size">Key size</div>
+   <div class="seg" id="seg" role="group" aria-label="Key size" data-i18n-label="aria.size">
+    <button type="button" data-b="16" aria-pressed="true">16 bits</button>
+    <button type="button" data-b="20" aria-pressed="false">20 bits</button>
+    <button type="button" data-b="24" aria-pressed="false">24 bits</button>
+    <button type="button" data-b="32" aria-pressed="false">32 bits</button>
+    <button type="button" data-b="40" aria-pressed="false">40 bits</button>
+   </div>
+   <p class="cl" id="est"></p>
+   <button class="solid" id="go" type="button">Start search</button>
+  </div>
+  <div class="panel">
+   <div class="cnt" id="cnt">0</div>
+   <div class="cl" id="cntl">points tried</div>
+   <div class="space" aria-hidden="true"><div class="fill" id="fill"></div><div class="tgt" id="tgt"></div></div>
+   <div class="ax"><span>0</span><span id="axmax"></span></div>
+   <div class="stats">
+    <div><b id="rate">–</b><span data-i18n="attack.rate">steps / second</span></div>
+    <div><b id="el">0 s</b><span data-i18n="attack.elapsed">elapsed</span></div>
+    <div><b id="pub" class="mono" style="font-size:15px">–</b><span data-i18n="attack.target">target public key (start of X)</span></div>
+   </div>
+   <div id="res" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <div class="lhead">
+   <div>
+    <h2 data-i18n="ladder.title">Every extra bit doubles the work</h2>
+    <p data-i18n="ladder.lede">Time to try every possibility, on a log scale. The dashed lines are there for perspective: a minute, a day, a human lifetime, the age of the universe.</p>
+   </div>
+   <div class="seg" id="spd" role="group" aria-label="Speed" data-i18n-label="aria.speed">
+    <button type="button" data-s="me" aria-pressed="true" data-i18n="ladder.mine">This device’s speed</button>
+    <button type="button" data-s="huge" aria-pressed="false" data-i18n="ladder.huge">10¹⁸ steps per second</button>
+   </div>
+  </div>
+  <div class="ladder" id="lad"></div>
+  <p class="why" data-i18n="ladder.why">Why 2¹²⁸ and not 2²⁵⁶? Generic attacks such as baby-step giant-step and Pollard’s rho finish in about √n steps. For secp256k1, √n ≈ 2¹²⁸, so a 256-bit key gives 128-bit security. Run the 32-bit search above to see the gap for yourself.</p>
+ </div>
+</section>
+
+<section class="band" style="padding-top:8px">
+ <div class="wrap">
+  <div class="facts">
+   <div>
+    <h3 data-i18n="fact1.title">The curve: secp256k1</h3>
+    <p data-i18n="fact1.p1">The equation is y² = x³ + 7, taken modulo a large prime p. Computing d × G is easy; getting d back from Q, the elliptic curve discrete logarithm problem, is hard.</p>
+    <p data-i18n="fact1.p2">Since the 2021 Taproot upgrade, Bitcoin also uses Schnorr signatures on the same curve (BIP340, BIP341).</p>
+   </div>
+   <div>
+    <h3 data-i18n="fact2.title">Two locks, not one</h3>
+    <p data-i18n="fact2.p1">Legacy and SegWit addresses don’t reveal the public key, only its HASH160. The key shows up on-chain the first time coins are spent from that address. Taproot addresses, by contrast, contain the public key directly.</p>
+    <p data-i18n="fact2.p2">To crack a hashed address, an attacker has to get past the hash and then the curve. Neither has a known shortcut.</p>
+   </div>
+   <div>
+    <h3 data-i18n="fact3.title">Where the real risk is</h3>
+    <p data-i18n="fact3.p1">People, not math: weak randomness, “brain wallets” derived from a phrase, seed words that get lost or shared.</p>
+    <p data-i18n="fact3.p2">In the long run, a large enough quantum computer could solve this problem with Shor’s algorithm. No such machine exists today.</p>
+   </div>
+  </div>
+  <div class="chk">
+   <h3 data-i18n="check.title">This page checks itself</h3>
+   <ul id="chk"><li><span>…</span><span data-i18n="check.running">Running test vectors…</span></li></ul>
+  </div>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+ <div class="wrap"><span data-i18n="footer.text">MIT-licensed, dependency-free open source. Built on:</span> <a href="https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki">BIP173</a>, <a href="https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki">BIP340</a>, <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki">BIP341</a>, <a href="https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki">BIP350</a>, <a href="https://github.com/bitcoin/bips/blob/master/bip-0086.mediawiki">BIP86</a>.</div>
+</footer>
+</body>
+</html>
